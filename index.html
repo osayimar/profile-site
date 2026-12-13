@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- EDIT: the tab title and the description search engines and link previews show -->
+  <title>Osay</title>
+  <meta name="claude:search" content="A minimal single-page personal profile site. A portrait sits top left with an Archive link top right and a short bio below, centered on screen, followed by a stacked list of links. Black text on off-white with a quiet staggered fade-in. Also known as a personal homepage or bio link page.">
+  <meta name="description" content="Strategy and digital transformation.">
+  <meta property="og:title" content="Osay">
+  <meta property="og:description" content="Strategy and digital transformation.">
+  <meta property="og:image" content="photo.jpg">
+
+  <!-- Fonts: Onest for text, Geist Mono for links -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&family=Onest:wght@400;500&display=swap">
+
+  <style>
+    /* ---------- Settings: change these to adjust the whole page ---------- */
+    :root {
+      --bg: #fbfbfb;
+      --ink: #111111;
+      --box: 49rem;                          /* width of the main box (= 784px at default text size) */
+      --gap: 3.75rem;                        /* equal space: photo → bio → links (= 60px) */
+      --pad: clamp(1.5rem, 5vw, 4rem);       /* space around the edge of the screen */
+      --photo: 32%;                          /* photo width, as a share of the box */
+      --text: 0.9375rem;                     /* body text size (= 15px) */
+      --leading: 1.4;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M2 8 8 2M3.5 2H8v4.5'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: var(--bg); color: var(--ink); }
+    body {
+      font-family: Onest, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--text);
+      line-height: var(--leading);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; }
+
+    /* The page: the main box sits in the exact middle of the screen,
+       and the links follow underneath it (the page scrolls if needed). */
+    .page {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+      justify-items: center;
+      padding: var(--pad);
+    }
+
+    /* Main box: photo top-left, Archive top-right, bio bottom-left */
+    .main {
+      grid-row: 2;
+      width: min(var(--box), 100%);
+      display: flex;
+      flex-wrap: wrap;           /* if text is enlarged a lot, Archive drops below the photo */
+      align-items: flex-start;
+      row-gap: var(--gap);
+      column-gap: 2rem;
+    }
+
+    .photo {
+      flex: 0 0 var(--photo);
+      min-width: min(9rem, 100%);
+      aspect-ratio: 839 / 1219;
+      overflow: hidden;
+      background: #e6e6e6;
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .archive { margin-left: auto; }
+
+    .bio { flex: 1 1 100%; }
+    .bio p + p { margin-top: 1em; }   /* space between bio paragraphs */
+
+    /* Links box */
+    .links {
+      grid-row: 3;
+      align-self: start;
+      width: min(var(--box), 100%);
+      padding-top: var(--gap);
+      max-height: 0;            /* keeps the main box centred: the links hang below it */
+    }
+    .links ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .links li:last-child { padding-bottom: var(--pad); }
+
+    /* Every link that opens in a new tab (target="_blank") gets the
+       underline and the arrow automatically — no extra code needed. */
+
+    a[target="_blank"] {
+      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .92em;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+      transition: opacity .3s var(--ease), text-underline-offset .3s var(--ease);
+    }
+    a[target="_blank"]::after {
+      content: "";
+      content: "" / " (opens in a new tab)";
+      display: inline-block;
+      width: .7em;
+      height: .7em;
+      margin-left: .3em;
+      background: currentColor;
+      -webkit-mask: var(--arrow) center / contain no-repeat;
+      mask: var(--arrow) center / contain no-repeat;
+      transition: transform .35s var(--ease);
+    }
+    a[target="_blank"]:hover,
+    a[target="_blank"]:focus-visible { opacity: .7; text-underline-offset: 4px; }
+    a[target="_blank"]:hover::after,
+    a[target="_blank"]:focus-visible::after { transform: translate(2px, -2px); }
+
+    a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+
+    /* ---------- Entrance animation: a quiet staggered fade-up ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: rise 1s var(--ease) forwards;
+      animation-delay: calc(var(--i, 0) * 110ms + 100ms);
+    }
+    .photo.reveal img {
+      transform: scale(1.06);
+      animation: settle 1.6s var(--ease) forwards;
+      animation-delay: 100ms;
+    }
+    @keyframes rise   { to { opacity: 1; transform: none; } }
+    @keyframes settle { to { transform: scale(1); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .photo.reveal img { animation: none; opacity: 1; transform: none; }
+      a[target="_blank"], a[target="_blank"]::after { transition: none; }
+    }
+
+    /* ---------- Breakpoints ---------- */
+
+    /* Large screens */
+    @media (min-width: 100em) {
+      :root { --box: 56rem; --text: 1rem; --leading: 1.45; --gap: 4rem; }
+    }
+
+    /* Tablets */
+    @media (max-width: 56.25em) {
+      :root { --photo: 38%; --text: 1rem; --leading: 1.45; --gap: 3rem; }
+    }
+
+    /* Phones */
+    @media (max-width: 37.5em) {
+      :root { --photo: 62%; --text: 1.0625rem; --leading: 1.5; --gap: 2.25rem; --pad: 1.5rem; }
+      .page { display: block; padding-top: calc(var(--pad) * 2.5); }
+      .links { max-height: none; }
+      .main { column-gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1 class="sr-only">Osay</h1>
+
+    <main class="main">
+      <!-- EDIT: swap photo.jpg for your full-resolution photo (same file name) -->
+      <div class="photo reveal" style="--i:0">
+        <img src="photo.jpg" alt="Portrait of Osay" width="839" height="1219">
+      </div>
+
+      <!-- EDIT: your Behance link goes in the quotes after href= -->
+      <a class="archive reveal" style="--i:1" href="https://www.behance.net/" target="_blank" rel="noopener">Archive</a>
+
+      <!-- EDIT: your bio. Each <p> ... </p> is one paragraph. -->
+      <div class="bio reveal" style="--i:2">
+        <p>Lorem ipsum dolor sit amet consectetur. Donec arcu dapibus volutpat faucibus eu ultricies vitae. Mattis tellus senectus donec faucibus. Eget commodo sollicitudin enim amet augue sit sit amet nisl. Pharetra neque dolor leo vitae. Nec sodales odio at viverra risus ultricies elit. Elementum vestibulum fringilla non pulvinar. Enim volutpat ipsum id et vehicula et. Lectus massa dictum cursus pretium eu in sit. Nisl amet porttitor sed justo eget.</p>
+        <p>Facilisis posuere mi justo interdum vitae. Pellentesque ante mattis sed turpis tristique. Amet at consequat tempus amet enim purus ut nunc. Nibh ipsum enim bibendum varius nisi egestas magna purus sit. Tortor amet dui at porttitor sagittis arcu semper ac. Tincidunt pellentesque accumsan adipiscing a pharetra risus ut. Feugiat libero at sed tincidunt aliquam. Neque suspendisse nulla nibh fermentum et sit sit quisque. Scelerisque netus vel amet consectetur vulputate urna cras. Adipiscing elementum ut et nibh lorem. Non augue venenatis.</p>
+      </div>
+    </main>
+
+    <!-- EDIT: your links. Copy a whole <li> ... </li> line to add one; delete a line to remove one. -->
+    <nav class="links" aria-label="Links">
+    <ul>
+      <li class="reveal" style="--i:3"><a href="https://example.com" target="_blank" rel="noopener">Link to something 1</a></li>
+      <li class="reveal" style="--i:4"><a href="https://example.com" target="_blank" rel="noopener">Link to something 2</a></li>
+      <li class="reveal" style="--i:5"><a href="https://example.com" target="_blank" rel="noopener">Link to something 3</a></li>
+    </ul>
+    </nav>
+  </div>
+</body>
+</html>
